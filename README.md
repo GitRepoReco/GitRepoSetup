@@ -1,5 +1,9 @@
 # GitRepoReco
 
+![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/GitRepoReco/GitRepoSetup/build-deploy-docker.yml) ![GitHub Tag](https://img.shields.io/github/v/tag/GitRepoReco/GitRepoSetup)
+
+
+
 Plateforme de recommandation de dépôts GitHub (GitRepoReco). Ce projet orchestre la collecte de données (`Analyse-github`), l'initialisation centralisée de la base de données PostgreSQL (avec support vectoriel `pgvector`), et fournit un environnement réseau prêt à accueillir de nouveaux microservices / conteneurs (moteur de recommandation, API, interface utilisateur, etc.).
 
 ---
