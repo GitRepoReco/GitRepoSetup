@@ -16,3 +16,4 @@ def apply(conn) -> None:
         revoke_all_schemas(cur, COLLECTOR_DB_USER)
         grant_schema_read_insert(cur, "github", COLLECTOR_DB_USER)
         grant_schema_dml(cur, "monitoring", COLLECTOR_DB_USER)
+        grant_schema_dml(cur, "profiles", COLLECTOR_DB_USER)

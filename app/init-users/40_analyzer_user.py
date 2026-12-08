@@ -1,6 +1,6 @@
 import os
 
-from _role_utils import ensure_login_role, grant_db_connect, revoke_all_schemas, grant_schema_read_only, grant_schema_dml
+from _role_utils import ensure_login_role, grant_db_connect, revoke_all_schemas, grant_schema_read_only, grant_schema_dml, grant_schema_read_insert
 
 ANALYZER_DB_USER = os.getenv("ANALYZER_DB_USER", "github_analyzer")
 ANALYZER_DB_PASSWORD = os.getenv("ANALYZER_DB_PASSWORD", "analyzer_password_change_me")
@@ -20,3 +20,4 @@ def apply(conn) -> None:
         grant_schema_read_only(cur, "github", ANALYZER_DB_USER)
         grant_schema_read_only(cur, "embedding", ANALYZER_DB_USER)
         grant_schema_dml(cur, "analyzer", ANALYZER_DB_USER)
+        grant_schema_read_insert(cur, "profiles", ANALYZER_DB_USER)

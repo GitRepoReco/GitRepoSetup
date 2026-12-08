@@ -30,3 +30,6 @@ def apply(conn) -> None:
 
         # Accorde l'accès aux vues de monitoring PostgreSQL (pg_stat_activity, etc.)
         grant_system_role(cur, "pg_monitor", READER_DB_USER)
+
+        # Accorde les privilèges en lecture seule sur le schéma profiles
+        grant_schema_read_only(cur, "profiles", READER_DB_USER)
