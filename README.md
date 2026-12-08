@@ -95,7 +95,7 @@ docker compose up --build
 
 **Ce qui se produit :**
 1. Le conteneur `postgres` démarre et effectue ses vérifications d'état (`healthcheck`).
-2. Dès que PostgreSQL est prêt, `gitreporeco-init` démarre, applique les scripts SQL dans `init-scripts/`, puis les scripts utilisateurs Python dans `init-users/`, valide les tables créées, puis se termine avec succès.
+2. Dès que PostgreSQL est prêt, `gitreporeco-init` démarre, vérifie la version de collation de la base et reconstruit ses index avant de la rafraîchir si le système l'a modifiée. Il applique ensuite les scripts SQL dans `init-scripts/`, puis les scripts utilisateurs Python dans `init-users/`, valide les tables créées, puis se termine avec succès.
 3. `analyse-github` démarre et lance la collecte des dépôts GitHub.
 
 Pour lancer en arrière-plan :

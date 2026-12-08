@@ -15,6 +15,7 @@ from typing import Callable, cast
 
 import psycopg2
 from dotenv import load_dotenv
+from psycopg2 import sql
 
 load_dotenv()
 
@@ -75,6 +76,67 @@ def wait_for_postgres(max_attempts: int = 30, delay: float = 2.0) -> psycopg2.ex
 
     logger.error("Impossible de joindre PostgreSQL après %d tentatives. Arrêt.", max_attempts)
     sys.exit(1)
+
+
+def refresh_database_collation(conn: psycopg2.extensions.connection) -> None:
+    """Reconstruit les index puis actualise la version de collation si nécessaire."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT datname, datcollversion, pg_database_collation_actual_version(oid)
+            FROM pg_database
+            WHERE datname = current_database();
+            """
+        )
+        database = cur.fetchone()
+
+    if database is None:
+        raise RuntimeError("Impossible de lire les informations de collation de la base courante.")
+
+    database_name, recorded_version, actual_version = database
+    conn.rollback()
+
+    if actual_version is None:
+        logger.warning(
+            "La version actuelle de collation de la base '%s' est indéterminée ; "
+            "aucune reconstruction automatique n'a été effectuée.",
+            database_name,
+        )
+        return
+
+    if recorded_version == actual_version:
+        logger.info("Version de collation de la base '%s' à jour.", database_name)
+        return
+
+    logger.warning(
+        "Incompatibilité de version de collation détectée pour la base '%s' "
+        "(enregistrée=%s, système=%s). Reconstruction des index...",
+        database_name,
+        recorded_version,
+        actual_version,
+    )
+
+    original_autocommit = conn.autocommit
+    try:
+        conn.autocommit = True
+        with conn.cursor() as cur:
+            cur.execute(
+                sql.SQL("REINDEX DATABASE {}").format(sql.Identifier(database_name))
+            )
+            logger.info("Index de la base '%s' reconstruits.", database_name)
+            cur.execute(
+                sql.SQL("ALTER DATABASE {} REFRESH COLLATION VERSION").format(
+                    sql.Identifier(database_name)
+                )
+            )
+    finally:
+        conn.autocommit = original_autocommit
+
+    logger.info(
+        "Version de collation de la base '%s' actualisée vers %s.",
+        database_name,
+        actual_version,
+    )
 
 
 def execute_sql_file(conn: psycopg2.extensions.connection, file_path: Path) -> None:
@@ -186,6 +248,8 @@ def main() -> None:
 
     conn = wait_for_postgres()
     try:
+        refresh_database_collation(conn)
+
         for sql_file in sql_files:
             execute_sql_file(conn, sql_file)
 
