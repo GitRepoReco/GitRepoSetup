@@ -14,6 +14,11 @@ CREATE TABLE IF NOT EXISTS embedding.repo_embeddings (
     embedded_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS embedding.repo_embeddings_test
+    (LIKE embedding.repo_embeddings INCLUDING ALL);
+
+GRANT SELECT, INSERT, UPDATE ON embedding.repo_embeddings_test TO gitCollector;
+
 -- À exécuter APRÈS le chargement des vecteurs (beaucoup plus rapide ainsi).
 -- CREATE INDEX IF NOT EXISTS idx_repo_embeddings_hnsw
 --     ON embedding.repo_embeddings
